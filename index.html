@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 🤎</title>
+
+<!-- Romantic fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #a0522d, #ffffff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Background characters */
+.character {
+    position: absolute;
+    font-size: 40px;
+    opacity: 0.2;
+    z-index: 0;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes moveLR { from { transform: translateX(-120px); } to { transform: translateX(120vw); } }
+@keyframes moveRL { from { transform: translateX(120vw); } to { transform: translateX(-120px); } }
+@keyframes moveUp { from { transform: translateY(110vh); } to { transform: translateY(-120px); } }
+@keyframes moveDown { from { transform: translateY(-120px); } to { transform: translateY(110vh); } }
+
+.card {
+    background: transparent;
+    padding: 30px;
+    text-align: center;
+    width: 350px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Chatbot */
+.chat-box {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.chat-text {
+    margin-bottom: 15px;
+    color: #4b2e1e;
+}
+
+input {
+    width: 90%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+}
+
+/* Buttons */
+button {
+    font-size: 20px;
+    padding: 14px 34px;
+    margin: 12px;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    color: #4b2e1e;
+    transition: all 0.3s ease;
+}
+
+#yesBtn {
+    box-shadow: 0 0 18px rgba(160,82,45,0.7);
+    animation: pulse 1.6s infinite;
+}
+
+#noBtn {
+    box-shadow: 0 0 10px rgba(120,120,120,0.4);
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* 💘 Valentine question font */
+.valentine-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 44px;
+    color: #4b2e1e;
+    margin-bottom: 20px;
+}
+
+/* Love title */
+.love-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 48px;
+    color: #4b2e1e;
+}
+
+/* Image */
+.image-container {
+    width: 100%;
+    height: 250px;
+    margin: 15px 0;
+    background: linear-gradient(135deg, #a0522d, #ffffff);
+    border-radius: 50% 20% 50% 20% / 30% 50% 30% 50%;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+#loveImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: circle(45% at 50% 50%);
+    transition: opacity 1s ease;
+}
+
+/* Floating hearts */
+.heart-emoji {
+    position: absolute;
+    animation: floatUp 4s linear forwards;
+    z-index: 1;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-100vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="song.mp3" loop></audio>
+
+<!-- BACKGROUND CHARACTERS -->
+<script>
+const directions = ["moveLR","moveRL","moveUp","moveDown"];
+for (let i = 0; i < 30; i++) {
+    const c = document.createElement("div");
+    c.className = "character";
+    c.innerText = "🧸";
+    c.style.animationName = directions[Math.floor(Math.random()*4)];
+    c.style.animationDuration = (10 + Math.random()*20) + "s";
+    c.style.fontSize = (25 + Math.random()*40) + "px";
+    c.style.opacity = 0.1 + Math.random()*0.25;
+    c.style.top = Math.random()*100 + "vh";
+    c.style.left = Math.random()*100 + "vw";
+    document.body.appendChild(c);
+}
+</script>
+
+<!-- CHATBOT -->
+<div class="card" id="chatPage">
+    <div class="chat-box">
+        <div class="chat-text" id="chatText">Hey babe, it's me your oreos. How was your day? 🤎</div>
+        <input type="text" id="chatInput" placeholder="Type here..." />
+    </div>
+</div>
+
+<!-- VALENTINE PAGE -->
+<div class="card" id="page1" style="display:none;">
+    <h1 class="valentine-title">Will you be my Val? 💘</h1>
+    <button id="yesBtn">YES 🤎</button>
+    <button id="noBtn">NO 💔</button>
+</div>
+
+<!-- LOVE PAGE -->
+<div class="card" id="page2" style="display:none;">
+    <h1 class="love-title">Mi Reina🤎💜</h1>
+    <div class="image-container">
+        <img id="loveImage" src="image1.jpg">
+    </div>
+    <p id="loveText"></p>
+</div>
+
+<script>
+/* Chatbot logic */
+let step = 0;
+const chatText = document.getElementById("chatText");
+const chatInput = document.getElementById("chatInput");
+const chatPage = document.getElementById("chatPage");
+
+chatInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && chatInput.value.trim()) {
+        chatInput.value = "";
+        if (step === 0) chatText.innerText = "That is great 🤎", step++;
+        else if (step === 1) chatText.innerText = "I want to ask you something…", step++;
+        else chatPage.style.display="none", page1.style.display="block";
+    }
+});
+
+/* Valentine logic */
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const page1 = document.getElementById("page1");
+const page2 = document.getElementById("page2");
+const music = document.getElementById("music");
+const loveImage = document.getElementById("loveImage");
+const loveText = document.getElementById("loveText");
+
+const images = ["image1.jpg", "image2.jpg", "image3.jpg"];
+let idx = 0;
+
+const lines = [
+    "Every moment with you feels like a gift I never want to let go of.",
+    "Your smile, your laughter, your love—they light up even my darkest days.",
+    "Though we have our flaws, it’s our imperfections that make us real,",
+    "and I wouldn’t trade a single second with you for anything in this world 🤎"
+];
+
+function typeLine(currentLine = 0) {
+    if (currentLine >= lines.length) return;
+    let i = 0;
+    const interval = setInterval(() => {
+        loveText.innerHTML += lines[currentLine][i];
+        i++;
+        if (i >= lines[currentLine].length) {
+            clearInterval(interval);
+            loveText.innerHTML += "<br>";
+            setTimeout(() => typeLine(currentLine + 1), 500);
+        }
+    }, 50);
+}
+
+yesBtn.addEventListener("click", () => {
+    music.play();
+    page1.style.display = "none";
+    page2.style.display = "block";
+
+    typeLine(); // start line-by-line typing
+
+    // Image slideshow with 3 images
+    setInterval(() => {
+        loveImage.style.opacity = 0;
+        setTimeout(() => {
+            idx = (idx + 1) % images.length;
+            loveImage.src = images[idx];
+            loveImage.style.opacity = 1;
+        }, 500);
+    }, 4000);
+
+    // Floating hearts
+    setInterval(() => {
+        const h = document.createElement("div");
+        h.className = "heart-emoji";
+        h.innerText = "🤎";
+        h.style.left = Math.random()*100 + "vw";
+        h.style.fontSize = 20 + Math.random()*20 + "px";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 4000);
+    }, 500);
+});
+
+noBtn.addEventListener("click", () => {
+    const x = Math.random()*120 - 60;
+    const y = Math.random()*120 - 60;
+    noBtn.style.transform = `translate(${x}px,${y}px)`;
+    let s = parseFloat(yesBtn.dataset.scale || 1);
+    yesBtn.dataset.scale = s + 0.2;
+    yesBtn.style.transform = `scale(${s + 0.2})`;
+});
+</script>
+
+</body>
+</html>
+
+
